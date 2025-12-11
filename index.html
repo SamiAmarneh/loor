@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Grammar Quiz Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #1a1a2e 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(30, 30, 46, 0.95);
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .question-counter {
+            color: #c084fc;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .timer {
+            background: #374151;
+            padding: 8px 16px;
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .timer-icon {
+            font-size: 20px;
+        }
+
+        .timer-text {
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .timer-urgent {
+            color: #ef4444;
+            animation: pulse 1s infinite;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #374151;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #a855f7, #ec4899);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .question-box {
+            background: linear-gradient(135deg, #7c3aed, #db2777);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(124, 58, 237, 0.3);
+        }
+
+        .question-text {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .option-btn {
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+            color: white;
+            border: none;
+            padding: 25px;
+            border-radius: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .option-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.6);
+        }
+
+        .option-btn:active {
+            transform: scale(0.95);
+        }
+
+        .result-box {
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+            animation: bounce 0.6s ease;
+        }
+
+        .result-correct {
+            background: #22c55e;
+        }
+
+        .result-wrong {
+            background: #ef4444;
+        }
+
+        .result-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .result-title {
+            color: white;
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .result-answer {
+            color: white;
+            font-size: 20px;
+        }
+
+        .result-answer span {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .score-display {
+            text-align: center;
+            background: #374151;
+            padding: 15px 30px;
+            border-radius: 25px;
+            display: inline-block;
+        }
+
+        .score-text {
+            color: #fbbf24;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .final-screen {
+            text-align: center;
+            animation: bounce 0.8s ease;
+        }
+
+        .trophy-icon {
+            font-size: 120px;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        .final-title {
+            color: white;
+            font-size: 42px;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        .final-score-box {
+            background: linear-gradient(135deg, #7c3aed, #db2777);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+        }
+
+        .final-score-label {
+            color: white;
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .final-score-value {
+            color: #fde047;
+            font-size: 72px;
+            font-weight: bold;
+        }
+
+        .final-message {
+            color: white;
+            font-size: 24px;
+            margin-top: 15px;
+        }
+
+        .play-again-btn {
+            background: linear-gradient(135deg, #22c55e, #10b981);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            border-radius: 30px;
+            font-size: 22px;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.3s ease;
+            box-shadow: 0 5px 20px rgba(34, 197, 94, 0.4);
+        }
+
+        .play-again-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .play-again-btn:active {
+            transform: scale(0.95);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.05); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 25px;
+            }
+
+            .question-text {
+                font-size: 22px;
+            }
+
+            .option-btn {
+                font-size: 20px;
+                padding: 20px;
+            }
+
+            .final-title {
+                font-size: 32px;
+            }
+
+            .final-score-value {
+                font-size: 56px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="gameScreen">
+            <div class="header">
+                <div class="question-counter" id="questionCounter">Question 1/10</div>
+                <div class="timer">
+                    <span class="timer-icon">⏱️</span>
+                    <span class="timer-text" id="timerText">20s</span>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="question-box">
+                <div class="question-text" id="questionText">You ___ swim.</div>
+            </div>
+
+            <div class="options" id="optionsContainer">
+                <button class="option-btn" onclick="handleAnswer('can')">can</button>
+                <button class="option-btn" onclick="handleAnswer('must')">must</button>
+            </div>
+
+            <div id="resultBox" class="result-box hidden">
+                <div class="result-icon" id="resultIcon">✓</div>
+                <div class="result-title" id="resultTitle">Correct!</div>
+                <div class="result-answer">Correct answer: <span id="correctAnswer">can</span></div>
+            </div>
+
+            <div style="text-align: center;">
+                <div class="score-display">
+                    <span class="score-text">Score: <span id="currentScore">0</span>/10</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="finalScreen" class="final-screen hidden">
+            <div class="trophy-icon">🏆</div>
+            <div class="final-title">Quiz Complete! 🎉</div>
+            <div class="final-score-box">
+                <div class="final-score-label">Your Score</div>
+                <div class="final-score-value" id="finalScore">0/10</div>
+                <div class="final-message" id="finalMessage">Great job! 😊</div>
+            </div>
+            <button class="play-again-btn" onclick="resetGame()">
+                <span style="font-size: 24px;">↻</span> Play Again
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { text: "You ___ swim.", options: ["can", "must"], correct: "can" },
+            { text: "She ___ do her homework.", options: ["must", "can't"], correct: "must" },
+            { text: "They ___ come today.", options: ["may", "should"], correct: "may" },
+            { text: "He ___ read the story.", options: ["can", "mustn't"], correct: "can" },
+            { text: "You ___ eat healthy food.", options: ["should", "may"], correct: "should" },
+            { text: "We ___ be late.", options: ["must", "can"], correct: "must" },
+            { text: "She ___ go to the party.", options: ["may", "mustn't"], correct: "may" },
+            { text: "I ___ help you.", options: ["can", "should"], correct: "can" },
+            { text: "They ___ jump.", options: ["can", "should"], correct: "can" },
+            { text: "They ___ jump.", options: ["can", "should"], correct: "should" }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let timeLeft = 20;
+        let timerInterval;
+        let showingResult = false;
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 20;
+            updateTimerDisplay();
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    if (!showingResult) {
+                        handleTimeout();
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const timerText = document.getElementById('timerText');
+            timerText.textContent = timeLeft + 's';
+            
+            if (timeLeft <= 5) {
+                timerText.classList.add('timer-urgent');
+            } else {
+                timerText.classList.remove('timer-urgent');
+            }
+        }
+
+        function handleTimeout() {
+            showingResult = true;
+            showResult(false, questions[currentQuestion].correct);
+            setTimeout(() => {
+                moveToNext();
+            }, 2000);
+        }
+
+        function handleAnswer(answer) {
+            if (showingResult) return;
+            
+            clearInterval(timerInterval);
+            showingResult = true;
+            
+            const correct = answer === questions[currentQuestion].correct;
+            if (correct) {
+                score++;
+                updateScore();
+            }
+            
+            showResult(correct, questions[currentQuestion].correct);
+            
+            setTimeout(() => {
+                moveToNext();
+            }, 2000);
+        }
+
+        function showResult(isCorrect, correctAnswer) {
+            const resultBox = document.getElementById('resultBox');
+            const resultIcon = document.getElementById('resultIcon');
+            const resultTitle = document.getElementById('resultTitle');
+            const correctAnswerSpan = document.getElementById('correctAnswer');
+            const optionsContainer = document.getElementById('optionsContainer');
+            
+            optionsContainer.classList.add('hidden');
+            resultBox.classList.remove('hidden');
+            
+            if (isCorrect) {
+                resultBox.className = 'result-box result-correct';
+                resultIcon.textContent = '✓';
+                resultTitle.textContent = 'Correct! 🎉';
+            } else {
+                resultBox.className = 'result-box result-wrong';
+                resultIcon.textContent = '✗';
+                resultTitle.textContent = 'Wrong! 😔';
+            }
+            
+            correctAnswerSpan.textContent = correctAnswer;
+        }
+
+        function moveToNext() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showingResult = false;
+                loadQuestion();
+                startTimer();
+            } else {
+                showFinalScreen();
+            }
+        }
+
+        function loadQuestion() {
+            const question = questions[currentQuestion];
+            
+            document.getElementById('questionCounter').textContent = `Question ${currentQuestion + 1}/${questions.length}`;
+            document.getElementById('questionText').textContent = question.text;
+            
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            optionsContainer.classList.remove('hidden');
+            
+            question.options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.onclick = () => handleAnswer(option);
+                optionsContainer.appendChild(btn);
+            });
+            
+            document.getElementById('resultBox').classList.add('hidden');
+        }
+
+        function updateScore() {
+            document.getElementById('currentScore').textContent = score;
+        }
+
+        function showFinalScreen() {
+            clearInterval(timerInterval);
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('finalScreen').classList.remove('hidden');
+            
+            document.getElementById('finalScore').textContent = `${score}/${questions.length}`;
+            
+            let message = '';
+            if (score === questions.length) {
+                message = 'Perfect! 🌟';
+            } else if (score >= 7) {
+                message = 'Great job! 😊';
+            } else if (score >= 5) {
+                message = 'Good effort! 👍';
+            } else {
+                message = 'Keep practicing! 💪';
+            }
+            
+            document.getElementById('finalMessage').textContent = message;
+        }
+
+        function resetGame() {
+            currentQuestion = 0;
+            score = 0;
+            showingResult = false;
+            
+            document.getElementById('gameScreen').classList.remove('hidden');
+            document.getElementById('finalScreen').classList.add('hidden');
+            
+            updateScore();
+            loadQuestion();
+            startTimer();
+        }
+
+        // Initialize game
+        loadQuestion();
+        startTimer();
+    </script>
+</body>
+</html>
